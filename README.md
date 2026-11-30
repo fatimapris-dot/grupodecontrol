@@ -1,0 +1,2 @@
+# grupodecontrol
+pensamiento estadistico
