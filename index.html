@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pensamiento estadístico · Grupo control</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mut:#5a6783;--acc:#0f7b6c;--acc2:#e6f4f1;--on:#fff;--hl:#ffd166;--line:#cfd6e4}
+@media (prefers-color-scheme:dark){:root{--bg:#101826;--card:#182235;--ink:#e8edf7;--mut:#9aa8c4;--acc:#4fd1b8;--acc2:#16322f;--on:#06201b;--line:#2b3a55}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Serif 4",Georgia,serif}
+h1,h2,h3,button,.sans{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(1.4rem,4vw,2rem);line-height:1.15;margin:.2em 0}
+h2{font-size:1.2rem;margin:1.3em 0 .4em}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:var(--acc);color:var(--on);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+input[type=text],select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;margin:4px 0}
+.ses{text-align:left;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px}
+.ses b{display:block}
+.tag{display:inline-block;font:500 .8rem "Bricolage Grotesque",sans-serif;padding:2px 9px;border-radius:99px;background:var(--acc2);color:var(--acc)}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:0}
+.opt{display:block;margin:4px 0;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.steps{display:flex;gap:6px;margin:10px 0}
+.steps span{flex:1;text-align:center;font:500 .85rem "Bricolage Grotesque",sans-serif;padding:6px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+.steps .on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.msg{padding:8px 12px;border-left:4px solid var(--hl);margin:10px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--card)}
+details summary{cursor:pointer;font:600 1.05rem "Bricolage Grotesque",sans-serif}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
+<!-- ====== SESIÓN 1 ====== -->
+<script>
+(function(){
+const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const fmt=(v,d=3)=>v.toFixed(d).replace(".",",");
+const fp=p=>p<0.001?"< ,001":fmt(p,3);
+const PREG=[
+{q:"Un cuestionario mide la satisfacción con las categorías «muy baja, baja, media, alta, muy alta». ¿Qué nivel de medida tiene esta variable?",o:["Nominal","Ordinal","Intervalo","Razón"]},
+{q:"La temperatura en grados Celsius es una variable de:",o:["Razón, porque el cero indica ausencia de temperatura","Nivel ordinal, porque se puede ordenar","Nivel nominal, porque son categorías","Intervalo, porque el cero es arbitrario"]},
+{q:"En SPSS, la medida «Escala» agrupa a las variables de:",o:["Intervalo y de razón","Solo de razón","Solo de intervalo","Ordinal e intervalo"]},
+{q:"Para describir la tendencia central de un ítem Likert individual, lo más apropiado es usar:",o:["Solo la media","La mediana y la moda","Solo el rango","Ninguna medida es válida"]},
+{q:"¿Dónde se definen en SPSS el nombre, el tipo y el nivel de medida de cada variable?",o:["En la Vista de datos","En el menú Analizar","En la Vista de variables","En el Editor de resultados"]},
+{q:"Con una muestra de 25 casos, ¿qué prueba de normalidad suele preferirse?",o:["Kolmogórov-Smirnov","Shapiro-Wilk","Chi-cuadrado","t de Student"]},
+{q:"En una prueba de Shapiro-Wilk se obtiene Sig. = 0,32 con α = 0,05. La conclusión correcta es:",o:["Se demuestra que los datos son normales","Se rechaza H₀","Se acepta la hipótesis alternativa","No se rechaza H₀: no hay evidencia suficiente contra la normalidad"]},
+{q:"Con muestras muy grandes, las pruebas de normalidad tienden a:",o:["Rechazar H₀ incluso ante desviaciones pequeñas, por lo que conviene apoyarse en gráficos","No rechazar nunca H₀","Dar siempre un valor p igual a 1","Perder validez porque exigen menos de 50 casos"]},
+{q:"El valor p (Sig.) es:",o:["La probabilidad de que H₀ sea verdadera","La probabilidad de obtener un resultado igual o más extremo que el observado si H₀ fuera cierta","La probabilidad de cometer un error tipo I","La probabilidad de que H₁ sea verdadera"]},
+{q:"La potencia de una prueba estadística es:",o:["La probabilidad de cometer un error tipo II","El valor 1 − α","La probabilidad de rechazar H₀ cuando H₀ es falsa (1 − β)","La probabilidad de rechazar H₀ cuando H₀ es verdadera"]}
+];
+const CSS=`.s1 details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}.s1 summary{cursor:pointer;font:600 1.05rem "Bricolage Grotesque",sans-serif}.s1 table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}.s1 th,.s1 td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}.s1 .w{border-left:4px solid #e0a800;padding:6px 12px;margin:8px 0;background:var(--acc2)}.s1 .res{background:var(--acc2);border-radius:8px;padding:10px 14px;margin:8px 0}.s1 svg{max-width:100%;height:auto}.s1 .gr{display:flex;gap:14px;flex-wrap:wrap}`;
+const CON=`
+<details open><summary>1. Tipos de variables y niveles de medida</summary>
+<p>Las variables <b>cualitativas</b> expresan categorías y las <b>cuantitativas</b> expresan cantidades. El <b>nivel de medida</b> decide qué operaciones y qué estadísticos tienen sentido.</p>
+<table><tr><th>Nivel</th><th>Qué permite</th><th>Ejemplo</th></tr>
+<tr><td>Nominal</td><td>Clasificar; no hay orden</td><td>Sexo, carrera</td></tr>
+<tr><td>Ordinal</td><td>Ordenar; las distancias no son iguales</td><td>Nivel de satisfacción</td></tr>
+<tr><td>Intervalo</td><td>Distancias iguales; cero arbitrario</td><td>Temperatura en °C</td></tr>
+<tr><td>Razón</td><td>Distancias iguales y cero absoluto</td><td>Edad, ingreso</td></tr></table>
+<p>En SPSS, <b>Escala</b> agrupa intervalo y razón; las otras opciones son <b>Nominal</b> y <b>Ordinal</b>.</p></details>
+<details><summary>2. Escala Likert</summary>
+<p>Un <b>ítem Likert</b> es una variable <b>ordinal</b>: hay orden, pero no se asegura que las distancias sean iguales. Para un ítem se describen frecuencias, <b>mediana y moda</b>.</p>
+<p>Una <b>escala Likert</b> (suma de varios ítems) suele tratarse como de intervalo en la práctica; es una decisión que debe justificarse y cuya confiabilidad se estudia con el alfa de Cronbach.</p></details>
+<details><summary>3. Base de datos en SPSS</summary>
+<p>La <b>Vista de variables</b> define la estructura: nombre, tipo, etiqueta, medida. La <b>Vista de datos</b> contiene la matriz: <b>cada fila es un caso y cada columna una variable</b>.</p></details>
+<details><summary>4. Prueba de normalidad</summary>
+<p>Se contrasta H₀: «los datos provienen de una distribución normal» frente a H₁: «no provienen». Se complementa con el <b>histograma</b> y el <b>gráfico Q-Q</b>.</p>
+<p><b>Shapiro-Wilk</b> es la más recomendada. Si Sig. &gt; α, <b>no se rechaza</b> H₀: falta evidencia contra la normalidad, pero eso no la demuestra.</p></details>
+<details><summary>5. Contraste de hipótesis</summary>
+<p>Se plantean H₀ y H₁ y se fija <b>α</b>, la probabilidad máxima aceptada de <b>error tipo I</b>. El <b>valor p</b> es la probabilidad de obtener un resultado tan extremo como el observado <b>si H₀ fuera cierta</b>. Si p ≤ α se rechaza H₀.</p></details>`;
+function render(el){
+ el.innerHTML=`<style>${CSS}</style><div class="s1"><h2>Conceptos clave</h2>${CON}</div>`;
+}
+window.S1={PREG,render};
+})();
+</script>
+
+<!-- ====== APP PRINCIPAL ====== -->
+<script>
+// ===== CONFIGURACIÓN =====
+const SU="https://deisfckikietmupypzlz.supabase.co";
+const SK="sb_publishable__XetEygAawGocYqSj4snOw_MXvTE_ue";
+const CONTACTO="fpsoto@utpl.edu.ec · 0991219066";
+
+// El lunes 30 de nov a las 19:00 empieza la clase 1.
+const APERTURA_S1=new Date("2026-11-30T19:00:00-05:00"); 
+const POSTEST_ABIERTO=false; // El postest sigue bloqueado
+const sb=supabase.createClient(SU,SK);
+
+const SEMANAS40=[
+"Estadística descriptiva","Probabilidad","Estadística inferencial",
+"Test de hipótesis I","Test de hipótesis II","Análisis predictivo y factorial",
+"Aplicación a la investigación","Integración y revisión"];
+
+const TEST40=[
+["En una investigación sobre estrategias de enseñanza, se registra el número de horas que cada estudiante dedica al estudio por semana. ¿Qué tipo de variable es?",["Cualitativa nominal","Cuantitativa continua","Cuantitativa discreta","Cualitativa ordinal"]],
+["Un cuestionario solicita valorar el nivel de satisfacción con una escala: muy bajo, bajo, medio, alto y muy alto. ¿Qué característica tiene esta escala?",["Ordena las categorías, pero no garantiza distancias iguales entre ellas","Mide una cantidad con cero absoluto","Clasifica categorías sin orden","Registra únicamente valores numéricos continuos"]],
+["Al crear una base de datos en SPSS para una encuesta, ¿cómo conviene organizarla?",["Cada fila representa una variable y cada columna un participante","Cada fila representa un participante y cada columna una variable","Toda la información se registra en una sola celda","Cada hoja representa una respuesta individual sin identificar variables"]],
+["Una investigadora desea comprobar si las puntuaciones de una variable cuantitativa se aproximan a una distribución normal. ¿Qué procedimiento corresponde?",["Una tabla de contingencia","Una prueba de normalidad","Un análisis factorial","Una prueba de independencia entre categorías"]],
+["Un estudio plantea que el promedio de rendimiento matemático es diferente de 7 puntos. ¿Cuál es la hipótesis nula adecuada?",["La media poblacional es igual a 7","La media poblacional es mayor que 7","La media poblacional es diferente de 7","La media poblacional es menor que 7"]],
+["En un grupo de 20 estudiantes, 5 utilizan una aplicación para estudiar. Si se selecciona al azar a uno de ellos, ¿cuál es la probabilidad de que utilice la aplicación?",["0,20","0,25","0,40","0,75"]],
+["Se registra el número de respuestas correctas que obtiene un estudiante en una prueba de 10 preguntas. Esta cantidad puede tomar valores enteros de 0 a 10. ¿Qué representa?",["Una variable aleatoria discreta","Una variable aleatoria continua","Una variable cualitativa nominal","Un parámetro poblacional"]],
+["Una distribución de probabilidad describe:",["La frecuencia de cada categoría sin considerar probabilidades","Los valores posibles de una variable aleatoria y sus probabilidades","Únicamente el promedio de una muestra","La relación causal entre dos variables"]],
+["Una tabla de contingencia cruza el tipo de institución educativa (pública/privada) con la modalidad de estudio (presencial/virtual). ¿Qué permite examinar principalmente?",["La asociación entre dos variables categóricas","La diferencia entre dos medias continuas","La normalidad de una variable","La predicción de una variable cuantitativa mediante otra"]],
+["Un instrumento presenta un alfa de Cronbach de 0.88. ¿Cuál es la interpretación más adecuada?",["Los ítems muestran una consistencia interna alta","El 88 % de los participantes respondió correctamente","El instrumento tiene una validez del 88 % demostrada","La distribución de las puntuaciones es normal"]],
+["Una investigadora selecciona al azar 30 estudiantes de una población de 300, de modo que todos tengan la misma probabilidad de ser elegidos. ¿Qué tipo de muestreo utiliza?",["Muestreo por conveniencia","Muestreo aleatorio simple","Muestreo intencional","Muestreo por cuotas"]],
+["¿Cuál es el propósito principal de la inferencia estadística?",["Describir únicamente los datos observados","Utilizar información de una muestra para obtener conclusiones sobre una población","Eliminar toda incertidumbre de una investigación","Sustituir la recolección de datos"]],
+["Una muestra estima que la media de horas de estudio es 8, con un intervalo de confianza del 95 % entre 7 y 9 horas. ¿Qué interpretación es la más apropiada?",["El 95 % de los estudiantes estudia entre 7 y 9 horas","El procedimiento de estimación produce intervalos que, en repetidas muestras, contienen la media poblacional aproximadamente el 95 % de las veces","La media poblacional tiene necesariamente un 95 % de probabilidad de estar en ese intervalo","Todos los valores de la muestra están entre 7 y 9 horas"]],
+["Se desea comparar el rendimiento promedio de estudiantes pertenecientes a cuatro métodos de enseñanza independientes. ¿Qué técnica se contempla para comparar más de dos grupos?",["ANOVA","Correlación de Pearson","Alfa de Cronbach","Regresión lineal simple"]],
+["Un investigador analiza la relación entre horas de estudio y calificación, ambas cuantitativas, y considera apropiado un modelo de relación lineal. ¿Qué coeficiente de correlación es pertinente?",["Pearson","Kendall exclusivamente para categorías nominales","Alfa de Cronbach","KMO"]],
+["En un contraste de hipótesis, ¿qué expresa la hipótesis alternativa?",["La afirmación que representa una diferencia, efecto o relación que se busca contrastar","La afirmación que siempre se acepta","La ausencia obligatoria de datos","El nivel de significación elegido"]],
+["Un nivel de significación α = 0.05 representa:",["La probabilidad máxima fijada para cometer un error tipo I bajo la hipótesis nula","La probabilidad de que la hipótesis nula sea verdadera","La probabilidad de cometer un error tipo II exactamente","El porcentaje de datos que deben eliminarse"]],
+["Se comparan las calificaciones de dos grupos distintos de estudiantes: uno recibió una estrategia A y otro una estrategia B. Si se cumplen los supuestos paramétricos, ¿qué prueba t corresponde?",["t para muestras relacionadas","t para muestras independientes","Wilcoxon para muestras relacionadas","Kruskal-Wallis"]],
+["Se mide la ansiedad matemática de los mismos estudiantes antes y después de una intervención. ¿Qué prueba t corresponde si se cumplen sus supuestos?",["t para muestras independientes","t para muestras relacionadas","Mann-Whitney","ANOVA para grupos independientes"]],
+["Dos grupos independientes se comparan en una variable ordinal y no se cumplen los supuestos de una prueba paramétrica. ¿Qué alternativa no paramétrica se ajusta a dos grupos?",["Mann-Whitney","Wilcoxon para muestras relacionadas","Prueba t pareada","Pearson"]],
+["Una investigación busca contrastar si la proporción de estudiantes que aprueba una asignatura es diferente del 70 %. ¿Qué parámetro se contrasta?",["Una media","Una proporción","Una varianza","Un coeficiente de correlación"]],
+["¿Para qué se utiliza la prueba de Kolmogorov-Smirnov en los contenidos del módulo?",["Para evaluar el ajuste a una distribución o comparar distribuciones, según el diseño de la prueba","Para estimar el alfa de Cronbach","Para comparar exclusivamente tres medias","Para calcular el tamaño de una muestra aleatoria"]],
+["Se comparan puntuaciones ordinales de tres grupos independientes y no se cumplen los supuestos paramétricos. ¿Qué prueba es adecuada?",["Kruskal-Wallis","Wilcoxon","Mann-Whitney","t para muestras relacionadas"]],
+["Un grupo de estudiantes responde una escala antes y después de una actividad. Las diferencias se analizan con una prueba no paramétrica para datos relacionados. ¿Cuál corresponde?",["Kruskal-Wallis","Wilcoxon","Mann-Whitney","ANOVA de un factor"]],
+["Al presentar el resultado de un contraste, ¿qué información permite una interpretación estadística más completa?",["Solo indicar si el resultado fue significativo","Reportar la prueba utilizada, el estadístico, el valor p y la conclusión contextualizada","Presentar únicamente el tamaño de la muestra","Omitir la hipótesis evaluada y describir la opinión del investigador"]],
+["Se desea predecir la calificación final a partir de las horas de estudio, utilizando una sola variable predictora. ¿Qué técnica corresponde?",["Regresión lineal simple","Regresión lineal múltiple","Análisis factorial exploratorio","Tabla de contingencia"]],
+["Un modelo predice el rendimiento académico usando horas de estudio, asistencia y hábitos de lectura. ¿Qué tipo de regresión se plantea?",["Regresión lineal simple","Regresión lineal múltiple","Correlación de Kendall","Prueba de Wilcoxon"]],
+["En un análisis factorial exploratorio, el índice KMO se utiliza principalmente para valorar:",["La adecuación de los datos para realizar un análisis factorial","La diferencia entre dos medias","La normalidad de los residuos de una regresión","La proporción de estudiantes aprobados"]],
+["En el análisis factorial exploratorio, una prueba de esfericidad de Bartlett estadísticamente significativa sugiere que:",["La matriz de correlaciones no es una matriz identidad y puede existir relación suficiente entre variables para el análisis factorial","Todas las variables son independientes entre sí","La muestra tiene necesariamente distribución normal","El modelo de regresión tiene capacidad predictiva perfecta"]],
+["Una docente desea identificar dimensiones subyacentes en un conjunto de ítems sobre hábitos de estudio. ¿Qué técnica de la unidad resulta pertinente?",["Análisis factorial exploratorio","Prueba t para muestras independientes","Mann-Whitney","Tabla de frecuencias de una sola variable"]],
+["Para iniciar un trabajo académico que aplica estadística a un problema de Educación Matemática, ¿qué elemento debe delimitarse primero?",["El problema o pregunta de investigación","El color de los gráficos","El programa informático antes de definir el objetivo","La conclusión que se desea obtener"]],
+["Un estudio pretende determinar si existe relación entre el tiempo de estudio y el rendimiento en Matemática. ¿Qué decisión metodológica es coherente con ese propósito?",["Definir ambas variables y seleccionar un análisis de asociación adecuado a su escala y supuestos","Aplicar siempre una prueba t para muestras relacionadas","Usar una tabla de frecuencias sin considerar la pregunta","Elegir la técnica que produzca el valor p más pequeño"]],
+["¿Por qué es importante definir la población y la muestra en el diseño estadístico de una investigación?",["Porque permite establecer a quiénes se refiere el estudio y de dónde proceden los datos","Porque garantiza que todos los resultados sean significativos","Porque evita formular objetivos","Porque reemplaza la selección de variables"]],
+["En una investigación educativa se recopilan calificaciones y modalidad de enseñanza (presencial o virtual). ¿Qué aspecto debe considerarse antes de elegir una prueba estadística?",["La naturaleza y escala de las variables, el diseño y los supuestos","Únicamente el número de páginas del informe","La preferencia personal del investigador","El orden alfabético de los participantes"]],
+["¿Cuál es una característica de una conclusión estadística bien fundamentada en un trabajo académico?",["Responde al objetivo con base en los resultados y reconoce el alcance de los datos","Generaliza a cualquier población aunque la muestra no lo permita","Afirma causalidad cuando solo se observó correlación","Ignora los resultados que contradicen la expectativa inicial"]],
+["Un investigador resume las edades de los participantes mediante media, mediana y desviación estándar. ¿A qué enfoque corresponde principalmente?",["Estadística descriptiva","Estadística inferencial","Análisis factorial","Contraste de hipótesis"]],
+["Se selecciona una muestra de docentes para estimar el porcentaje de quienes utilizan recursos digitales en una población mayor. ¿Qué enfoque se está aplicando?",["Estadística descriptiva únicamente","Estadística inferencial","Análisis factorial exploratorio","Escala Likert"]],
+["Un estudio compara las puntuaciones de dos grupos independientes y las condiciones permiten utilizar una prueba paramétrica. ¿Cuál sería una opción pertinente?",["Prueba t para muestras independientes","Prueba t para muestras relacionadas","Wilcoxon para muestras relacionadas","Alfa de Cronbach"]],
+["En un estudio se obtiene p = 0,03 y se fijó previamente α = 0,05. ¿Cuál es la decisión estadística habitual?",["Rechazar la hipótesis nula al nivel de significación establecido","Aceptar que la hipótesis nula es verdadera","Concluir que el efecto es necesariamente grande","Afirmar que existe un 3 % de probabilidad de que la hipótesis nula sea verdadera"]],
+["Un artículo concluye que un método de enseñanza causa mejores resultados porque encontró una correlación positiva entre uso del método y calificaciones, sin un diseño que permita establecer causalidad. ¿Qué valoración es correcta?",["La conclusión excede lo que permite afirmar una correlación","La correlación demuestra causalidad por sí sola","El resultado prueba que no existe relación","La correlación elimina la necesidad de considerar el diseño"]]
+];
+
+const SES=[
+{t:"Estadística descriptiva",d:"Tipos de variables, escala Likert, base de datos en SPSS, prueba de normalidad y contraste de hipótesis."},
+{t:"Probabilidad",d:"Probabilidad y variable aleatoria, tablas de contingencia y alfa de Cronbach."},
+{t:"Estadística inferencial",d:"Muestreo, intervalos de confianza, ANOVA y correlaciones de Pearson, Kendall y Spearman."},
+{t:"Por definir"},{t:"Por definir"},{t:"Por definir"},{t:"Por definir"},{t:"Por definir"}];
+const PREG=window.S1?{1:S1.PREG}:{};
+const SAT=["La clase me pareció clara.","Me sentí motivado(a) a aprender.","Recomendaría este recurso a otros estudiantes.","El material me ayudó a recordar los conceptos."]; 
+const CONSENT="Usted participa en una investigación para el trabajo de titulación de la Maestría en Educación, mención Enseñanza de las Matemáticas (UTPL, 2026), titulada «Canciones generadas con inteligencia artificial y discriminación conceptual estadística». Su participación consiste en estudiar el contenido de cada semana y responder un cuestionario breve. Es voluntaria y puede retirarse en cualquier momento antes de enviar sus respuestas, sin consecuencia alguna. Sus respuestas son completamente anónimas: no se registra su nombre ni ningún dato que permita identificarle, y se analizarán de forma agrupada y se usarán únicamente con fines académicos. Al marcar la casilla, declara que ha leído esta información y acepta participar.";
+
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+let S={done:{}};
+try{S=JSON.parse(localStorage.getItem("mad_m3_control")||"")||S}catch(e){}
+const keep=()=>{try{localStorage.setItem("mad_m3_control",JSON.stringify(S))}catch(e){}};
+const fecha=n=>{const d=new Date(APERTURA_S1.getTime()+(n-1)*7*864e5);return d.toLocaleDateString("es-EC",{day:"numeric",month:"long"})};
+
+// ===== MENÚ =====
+async function home(){
+ const msSemana = 7 * 24 * 60 * 60 * 1000;
+ const transcurrido = Date.now() - APERTURA_S1.getTime();
+ const ab = transcurrido < 0 ? 0 : Math.floor(transcurrido / msSemana) + 1;
+ 
+ app.innerHTML=`<h1>Pensamiento estadístico (Control)</h1>
+ <p class="mut">Maestría en Educación · UTPL 2026</p>
+ <h2>Evaluación inicial y final</h2>
+ <div class="grid">
+   <button class="ses" id="pre"><b>Pretest</b><span class="tag">Disponible</span></button>
+   <button class="ses" id="post" ${POSTEST_ABIERTO?"":"disabled"}><b>Postest</b>${POSTEST_ABIERTO?`<span class="tag">Disponible</span>`:`<span class="mut">Se habilita al finalizar el módulo</span>`}</button>
+ </div>
+ <h2>Clases</h2>
+ <p class="mut">La Clase 1 se abre el 30 de noviembre a las 19:00. Las siguientes se habilitan cada semana.</p>
+ <div class="grid">${SES.map((s,i)=>{const n=i+1,open=(n<=ab)&&s.d,done=S.done[n];
+ return `<button class="ses" data-n="${n}" ${open&&!done?"":"disabled"}><b>Clase ${n}: ${esc(s.t)}</b>${done?`<span class="tag">Completada</span>`:open?`<span class="tag">Abierta</span>`:`<span class="mut">${n===1?"Se abre el 30 de nov a las 19:00":"Se abre el "+fecha(n)}</span>`}</button>`}).join("")}</div>
+`;
+ $("#pre").onclick=()=>prueba("pretest");
+ $("#post").onclick=()=>prueba("postest");
+ document.querySelectorAll(".ses[data-n]").forEach(b=>b.onclick=()=>sesion(+b.dataset.n));
+}
+
+// ===== PRETEST / POSTEST =====
+let PT=null;
+function prueba(tipo){
+ PT={tipo,t0:null,resp:new Array(40).fill(null),nombre:null};
+ const titulo=tipo==="pretest"?"Pretest":"Postest";
+ app.innerHTML=`<p class="mut sans" style="margin:0">Maestría en Educación · UTPL 2026</p>
+ <h1>${titulo} de pensamiento estadístico</h1>
+ <div class="card"><h2 style="margin-top:0">Identificación del participante</h2>
+ <p>Escribe tu <b>Nombre y Apellido</b> para registrar tu participación.</p>
+ <input type="text" id="cg" placeholder="Ejemplo: Ana Pérez" autocomplete="off" spellcheck="false">
+ <div class="mut" id="cgm" style="min-height:1.2em"></div>
+ <div class="row" style="margin-top:12px"><button id="cn">Continuar</button><button class="ghost" id="hm">Volver al inicio</button></div></div>`;
+ $("#hm").onclick=home;
+ $("#cn").onclick=()=>{
+   const v=($("#cg").value||"").trim();
+   if(v.length < 3){$("#cgm").textContent="Por favor, escribe tu nombre completo.";return}
+   PT.nombre=v;
+   
+   app.innerHTML=`<p class="mut sans" style="margin:0">Maestría en Educación · UTPL 2026</p>
+   <h1>${titulo} de pensamiento estadístico</h1>
+   <div class="card"><h2 style="margin-top:0">Consentimiento informado</h2>
+   <p>${esc(CONSENT)}</p><p class="mut">Contacto de la investigadora: ${esc(CONTACTO)}</p>
+   <label class="opt"><input type="checkbox" id="ck"> He leído la información y acepto participar en el ${titulo.toLowerCase()}.</label>
+   <div class="row" style="margin-top:12px"><button id="si">Aceptar y comenzar</button><button class="ghost" id="no">No deseo participar</button></div></div>`;
+   $("#no").onclick=()=>{app.innerHTML=`<h1>Gracias</h1><p>Respetamos tu decisión. No se recogerá ningún dato.</p><button id="hm2">Volver al inicio</button>`;$("#hm2").onclick=home};
+   $("#si").onclick=()=>{
+     if(!$("#ck").checked){alert("Marca la casilla para continuar.");return}
+     PT.t0=Date.now();
+     datosInformativos(tipo);
+   };
+ };
+}
+
+function datosInformativos(tipo){
+ const titulo=tipo==="pretest"?"Pretest":"Postest";
+ const fechaTxt=new Date().toLocaleDateString("es-EC",{day:"numeric",month:"long",year:"numeric"});
+ app.innerHTML=`<p class="mut sans" style="margin:0">Maestría en Educación · UTPL 2026</p>
+ <h1>${titulo} de pensamiento estadístico</h1>
+ <h2>Datos informativos</h2>
+ <div class="card">
+   <table style="width:100%;border-collapse:collapse">
+     <tr><td style="padding:6px 0;color:var(--mut)">Institución</td><td style="padding:6px 0">Universidad Técnica Particular de Loja (UTPL)</td></tr>
+     <tr><td style="padding:6px 0;color:var(--mut)">Programa</td><td style="padding:6px 0">Maestría en Educación, mención Enseñanza de la Matemática</td></tr>
+     <tr><td style="padding:6px 0;color:var(--mut)">Asignatura</td><td style="padding:6px 0">Pensamiento Estadístico</td></tr>
+     <tr><td style="padding:6px 0;color:var(--mut)">Grupo</td><td style="padding:6px 0"><b>Control (sin música)</b></td></tr>
+     <tr><td style="padding:6px 0;color:var(--mut)">Nombre del participante</td><td style="padding:6px 0"><b>${esc(PT.nombre)}</b></td></tr>
+     <tr><td style="padding:6px 0;color:var(--mut)">Fecha de aplicación</td><td style="padding:6px 0">${fechaTxt}</td></tr>
+     <tr><td style="padding:6px 0;color:var(--mut)">Modalidad</td><td style="padding:6px 0">Virtual</td></tr>
+   </table>
+ </div>
+ <div class="msg"><b>Indicaciones.</b> Apreciado estudiante, responda con absoluta sinceridad y de forma individual. El instrumento contiene 40 preguntas de opción múltiple, organizadas en ocho temas (5 por tema). No tiene calificación. Marque una sola alternativa por pregunta y no consulte materiales de apoyo. Dispone de aproximadamente 20 a 25 minutos.</div>
+ <div class="row" style="margin-top:14px"><button id="go">Comenzar la prueba</button><button class="ghost" id="hm">Volver al inicio</button></div>`;
+ $("#hm").onclick=home;
+ $("#go").onclick=()=>cuestionario40(tipo);
+}
+
+function cuestionario40(tipo){
+ const titulo=tipo==="pretest"?"Pretest":"Postest";
+ app.innerHTML=`<p class="mut sans" style="margin:0">Maestría en Educación · UTPL 2026</p>
+ <h1>${titulo} de pensamiento estadístico</h1>
+ <p class="mut">Participante: <b>${esc(PT.nombre)}</b></p>
+ <div class="msg"><b>Instrucciones.</b> 40 preguntas de opción múltiple, 5 por semana. Responde de manera individual y sin consultar materiales. Marca una sola opción por pregunta. No se asigna calificación.</div>
+ <form id="fm">${SEMANAS40.map((t,w)=>{
+   const a=w*5,b=a+5;
+   return `<div class="card"><h2 style="margin-top:0">Semana ${w+1} · ${esc(t)}</h2>
+   ${TEST40.slice(a,b).map((p,kk)=>{const i=a+kk;return `<div class="q"><b>${i+1}.</b> ${esc(p[0])}${p[1].map((o,j)=>`<label class="opt"><input type="radio" name="p${i+1}" value="${"abcde"[j]}" required> ${"abcde"[j]}) ${esc(o)}</label>`).join("")}</div>`}).join("")}
+   </div>`;
+ }).join("")}
+ <button id="en">Enviar ${titulo.toLowerCase()}</button></form>`;
+ 
+ $("#fm").onsubmit=async e=>{
+   e.preventDefault();
+   const falta=[];TEST40.forEach((_,i)=>{const r=document.querySelector(`input[name=p${i+1}]:checked`);if(r)PT.resp[i]=r.value;else falta.push(i+1)});
+   if(falta.length){alert("Faltan responder: "+falta.join(", "));return}
+   
+   const btn=$("#en");btn.disabled=true;btn.textContent="Guardando…";
+   
+   const fila={participante:PT.nombre,tipo:PT.tipo,consentimiento:true,seg_total:Math.round((Date.now()-PT.t0)/1000)};
+   PT.resp.forEach((v,i)=>fila["p"+(i+1)]=v);
+   
+   const {error}=await sb.from("pruebas_control").insert(fila);
+   if(error){
+     btn.disabled=false;btn.textContent="Reintentar";
+     alert("No se pudo guardar: "+error.message);
+     return;
+   }
+   app.innerHTML=`<h1>¡Listo!</h1><p>Tu ${PT.tipo} quedó registrado. Gracias por participar.</p>
+   ${PT.tipo==="pretest"?`<p class="mut">El postest se habilitará al finalizar el módulo.</p>`:""}
+   <button id="hm">Volver al inicio</button>`;
+   $("#hm").onclick=home;
+ };
+}
+
+// ===== SESIÓN (SIN CANCIÓN) =====
+let R,T;
+function pasos(a){return `<div class="steps">${["1 Contenido","2 Cuestionario"].map((x,i)=>`<span class="${i+1===a?"on":""}">${x}</span>`).join("")}</div>`}
+function sesion(n){R={n,c:0,q:0};T=Date.now();contenido()}
+function contenido(){
+ const s=SES[R.n-1];
+ app.innerHTML=`${pasos(1)}<h1>Clase ${R.n}: ${esc(s.t)}</h1>
+ <div class="card"><p>${esc(s.d)}</p></div>
+ <div id="cn"><div class="pend"><b class="sans">Contenido de esta clase</b><p class="mut" style="margin:.4em 0 0">Aquí irán los conceptos y actividades (en construcción).</p></div></div>
+ <div style="margin-top:14px"><button id="nx">Continuar al cuestionario</button></div>`;
+ if(window.S1&&R.n===1)S1.render($("#cn"));
+ $("#nx").onclick=()=>{R.c=Math.round((Date.now()-T)/1000);T=Date.now();cuest()}
+}
+
+function cuest(){
+ const P=PREG[R.n]||[];
+ app.innerHTML=`${pasos(2)}<h1>Cuestionario de la Clase ${R.n}</h1>
+ <div class="card"><label><b>Ingresa tu Nombre y Apellido:</b></label><input type="text" id="nom" placeholder="Ejemplo: Ana Pérez" required></div>
+ <div class="card">${P.map((x,i)=>`<div class="q"><b>${i+1}.</b> ${esc(x.q)}${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="p${i+1}" value="${"abcde"[j]}"> ${"abcde"[j]}) ${esc(o)}</label>`).join("")}</div>`).join("")||`<p class="mut">Aún no hay preguntas para esta clase.</p>`}</div>
+ 
+ <div class="card">
+   <b class="sans">Satisfacción</b><p class="mut">1 = muy en desacuerdo · 5 = muy de acuerdo</p>
+   ${SAT.map((t,i)=>`<div class="q">${esc(t)}<div class="row">${[1,2,3,4,5].map(v=>`<label class="opt" style="display:inline-block;margin-right:12px"><input type="radio" name="sat${i+1}" value="${v}"> ${v}</label>`).join("")}</div></div>`).join("")}
+ </div>
+
+ <div class="card" style="border: 2px solid var(--hl); background: #fffcf0;">
+   <b class="sans">Evaluación de la plataforma</b>
+   <div class="q" style="margin-top:8px;">
+     <p><b>¿Encontró algún error dentro de la plataforma?</b></p>
+     <label class="opt"><input type="radio" name="hubo_error" value="no" required> No, todo funcionó correctamente.</label>
+     <label class="opt"><input type="radio" name="hubo_error" value="si" required> Sí, encontré un error.</label>
+   </div>
+   <div class="q">
+     <label><b>Si respondiste "Sí", describe el error (en qué sección y qué pasó):</b></label>
+     <textarea name="detalle_error" rows="3" placeholder="Opcional..."></textarea>
+   </div>
+ </div>
+
+ <button id="en">Enviar y finalizar</button>`;
+ 
+ $("#en").onclick=async()=>{
+  const v=nm=>{const o=document.querySelector(`input[name=${nm}]:checked`);return o?o.value:null};
+  const nombre=$("#nom").value.trim();
+  if(nombre.length<3){alert("Por favor, escribe tu nombre completo.");return}
+  
+  const fila={
+    participante: nombre,
+    sesion: R.n,
+    consentimiento: true,
+    seg_contenido: R.c,
+    seg_cuestionario: Math.round((Date.now()-T)/1000),
+    hubo_error: v("hubo_error"),
+    detalle_error: document.querySelector('textarea[name="detalle_error"]').value.trim()
+  };
+
+  let falta=false;
+  P.forEach((x,i)=>{const r=v("p"+(i+1));if(!r)falta=true;fila["p"+(i+1)]=r});
+  SAT.forEach((t,i)=>{const r=v("sat"+(i+1));if(!r)falta=true;fila["sat"+(i+1)]=+r});
+  
+  if(falta){alert("Responde todas las preguntas de opción múltiple.");return}
+  if(!fila.hubo_error){alert("Responde la pregunta sobre si encontraste algún error.");return}
+
+  $("#en").disabled=true;
+  // INSERT EN LA TABLA SESIONES_CONTROL
+  const {error}=await sb.from("sesiones_control").insert(fila);
+  if(error){$("#en").disabled=false;alert("No se pudo guardar: "+error.message);return}
+  S.done[R.n]=1;keep();
+  app.innerHTML=`<h1>¡Listo!</h1><p>Tus respuestas de la Clase ${R.n} quedaron registradas. Gracias por participar.</p><button id="hm">Volver al inicio</button>`;$("#hm").onclick=home;
+ }
+}
+
+home();
+</script>
+</body>
+</html>
