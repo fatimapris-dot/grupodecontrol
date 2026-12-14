@@ -283,7 +283,6 @@ const PREG = {
   ]
 };
 
-const GENEROS=["Pop","Rock","Reggaetón","Salsa o cumbia","Baladas","Hip hop o rap","Electrónica","Clásica o instrumental","Otro"];
 const SAT=["La clase me pareció clara.","Me sentí motivado(a) a aprender.","Recomendaría este recurso a otros estudiantes.","El material me ayudó a recordar los conceptos."];
 const CONSENT="Usted participa en una investigación para el trabajo de titulación de la Maestría en Educación, mención Enseñanza de las Matemáticas (UTPL, 2026), titulada «Canciones generadas con inteligencia artificial y discriminación conceptual estadística». Su participación consiste en estudiar el contenido de cada semana y responder un cuestionario breve. Es voluntaria y puede retirarse en cualquier momento antes de enviar sus respuestas, sin consecuencia alguna. Sus respuestas son completamente anónimas: no se registra su nombre ni ningún dato que permita identificarle, y se analizarán de forma agrupada y se usarán únicamente con fines académicos. Al marcar la casilla, declara que ha leído esta información y acepta participar.";
 
@@ -472,9 +471,6 @@ function cuest(){
  app.innerHTML=`${pasos(2)}<h1>Cuestionario de la Clase ${R.n}</h1>
  <div class="card"><label><b>Ingresa tu Nombre y Apellido:</b></label><input type="text" id="nom" placeholder="Ejemplo: Ana Pérez" required></div>
  <div class="card">${P.map((x,i)=>`<div class="q"><b>${i+1}.</b> ${esc(x.q)}${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="p${i+1}" value="${"abcd"[j]}"> ${"abcd"[j]}) ${esc(o)}</label>`).join("")}</div>`).join("")||`<p class="mut">Aún no hay preguntas para esta clase.</p>`}</div>
- 
- ${R.n === 1 ? `<div class="card"><div class="q"><b>¿Cuál es tu género de música favorito?</b>${GENEROS.map(g=>`<label class="opt"><input type="radio" name="gen" value="${esc(g)}"> ${esc(g)}</label>`).join("")}</div></div>` : ''}
- ${R.n === 2 || R.n === 3 ? `<div class="card"><div class="q"><b>¿Qué género musical te gustaría escuchar en la próxima clase?</b>${GENEROS.map(g=>`<label class="opt"><input type="radio" name="gen" value="${esc(g)}"> ${esc(g)}</label>`).join("")}</div></div>` : ''}
 
  <div class="card">
    <b class="sans">Satisfacción</b><p class="mut">1 = muy en desacuerdo · 5 = muy de acuerdo</p>
@@ -512,7 +508,6 @@ function cuest(){
     consentimiento: true,
     seg_contenido: R.c,
     seg_cuestionario: Math.round((Date.now()-T)/1000),
-    genero_musical: v("gen"),
     hubo_error: v("hubo_error"),
     detalle_error: document.querySelector('textarea[name="detalle_error"]').value.trim()
   };
@@ -520,9 +515,8 @@ function cuest(){
   let falta=false;
   P.forEach((x,i)=>{const r=v("p"+(i+1));if(!r)falta=true;fila["p"+(i+1)]=r});
   SAT.forEach((t,i)=>{const r=v("sat"+(i+1));if(!r)falta=true;fila["sat"+(i+1)]=+r});
-  if(R.n === 1 || R.n === 2 || R.n === 3) { if(!fila.genero_musical) falta=true; }
   
-  if(falta){alert("Responde todas las preguntas de opción múltiple, satisfacción y género musical (si aplica).");return}
+  if(falta){alert("Responde todas las preguntas de opción múltiple y satisfacción.");return}
   if(!fila.hubo_error){alert("Responde la pregunta sobre si notaste algo en la plataforma.");return}
 
   $("#en").disabled=true;
