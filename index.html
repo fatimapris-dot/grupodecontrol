@@ -369,22 +369,15 @@ const POST=[7.2,7.5,7.8,7.6,8.0,7.4,8.2,8.5,7.7,7.6,8.0,7.7,7.5,8.0,7.3,8.3,7.0,
 
 function p1(){
  document.querySelector("#s5_1").innerHTML=`
- <h2>Conceptos clave</h2>
- <details open><summary>1. Resolución y presentación del resultado de un test</summary>
-   <p>Un contraste se presenta con los 8 pasos: 1) objetivo, 2) tipo de variable, 3) tipo de muestras, 4) hipótesis, 5) α, 6) supuestos, 7) prueba, 8) interpretación. En la redacción final deben aparecer el estadístico, los gl, el valor p, la decisión y una interpretación contextualizada con el tamaño del efecto.</p>
- </details>
- <details open><summary>2. Contraste para una proporción</summary>
-   <p>H₀: π = π₀. Estadístico <span class="f">z = (p̂ − π₀) / √(π₀(1−π₀)/n)</span>. Condición habitual: n·π₀ ≥ 10 y n·(1−π₀) ≥ 10. Si no se cumple, se usa la prueba binomial exacta.</p>
- </details>
- <details open><summary>3. Kolmogorov-Smirnov (una y dos muestras)</summary>
-   <p><b>Una muestra</b>: contrasta si los datos siguen una distribución especificada. <b>Dos muestras</b>: contrasta si dos muestras provienen de la misma distribución. El estadístico D es la máxima distancia vertical entre las funciones de distribución empíricas.</p>
- </details>
- <details open><summary>4. Kruskal-Wallis</summary>
-   <p>Alternativa no paramétrica al ANOVA para más de dos grupos independientes. H₀: las distribuciones de los grupos son iguales. Se ordenan los datos, se asignan rangos y se comparan las sumas de rangos por grupo.</p>
- </details>
- <details open><summary>5. Wilcoxon para muestras relacionadas</summary>
-   <p>Alternativa no paramétrica a la t pareada. Se calculan las diferencias dentro de cada par, se ordenan en valor absoluto y se comparan las sumas de rangos de las diferencias positivas y negativas. H₀: la mediana de las diferencias es 0.</p>
- </details>`;
+<h2>¿Qué prueba necesito?</h2>
+<div class="sc"><table><tr><th>Quiero saber…</th><th>Prueba</th></tr><tr><td>Si un porcentaje difiere de un valor</td><td>Proporción</td></tr><tr><td>Si los datos siguen una distribución</td><td>Kolmogórov-Smirnov</td></tr><tr><td>Si tres o más grupos distintos difieren</td><td>Kruskal-Wallis</td></tr><tr><td>Si las mismas personas cambiaron</td><td>Wilcoxon</td></tr></table></div>
+<h2>Conceptos clave</h2>
+<details open><summary>Cómo presentar un contraste en 8 pasos</summary><ol><li>Objetivo</li><li>Tipo de variable</li><li>Tipo de muestras</li><li>Hipótesis</li><li>Nivel de significación α</li><li>Supuestos</li><li>Prueba</li><li>Interpretación</li></ol><div class="res">Si p ≤ α se rechaza H₀; si p &gt; α no se rechaza. Informa el estadístico, los gl (si la prueba los tiene), el valor p, el tamaño del efecto y lo que significan en tu contexto.</div></details>
+<details ><summary>Contraste para una proporción</summary><p><b>Cuándo usarla:</b> la variable tiene dos categorías (aprueba o no aprueba) y hay un porcentaje de referencia.</p><p><b>Hipótesis nula:</b> π = π₀.</p><p><b>Ejemplo en el aula:</b> ¿la proporción de aprobados es distinta del 70 %?</p><div class="res">Se usa <span class="f">z = (p̂ − π₀) / √(π₀(1−π₀)/n)</span> si n·π₀ ≥ 10 y n·(1−π₀) ≥ 10; si no, la prueba binomial exacta.</div></details>
+<details ><summary>Kolmogórov-Smirnov</summary><p><b>Cuándo usarla:</b> quieres comparar datos cuantitativos con una distribución (una muestra) o dos muestras entre sí.</p><p><b>Hipótesis nula:</b> los datos siguen la distribución indicada, o ambas muestras provienen de la misma.</p><p><b>Ejemplo en el aula:</b> ¿las notas de matemática se ajustan a una distribución normal?</p><div class="res">D es la mayor distancia entre las distribuciones acumuladas. Si la media y la desviación se estiman con los mismos datos, para normalidad se aplica la corrección de Lilliefors.</div></details>
+<details ><summary>Kruskal-Wallis</summary><p><b>Cuándo usarla:</b> hay tres o más grupos independientes y los datos son ordinales o no normales.</p><p><b>Hipótesis nula:</b> las distribuciones de los grupos son iguales.</p><p><b>Ejemplo en el aula:</b> ¿la motivación difiere entre tres métodos de enseñanza?</p><div class="res">Compara rangos. Si es significativa, al menos un grupo difiere; las comparaciones por pares indican cuál.</div></details>
+<details ><summary>Wilcoxon para muestras relacionadas</summary><p><b>Cuándo usarla:</b> hay dos mediciones de las mismas personas y las diferencias no son normales o los datos son ordinales.</p><p><b>Hipótesis nula:</b> la mediana de las diferencias es 0.</p><p><b>Ejemplo en el aula:</b> ¿cambió la ansiedad matemática antes y después de una actividad?</p><div class="res">Ordena las diferencias sin signo y compara los rangos de las positivas con los de las negativas.</div></details>
+`;
 }
 
 function p2(){
@@ -526,9 +519,6 @@ function p4(){
 function render5(el){
  el.innerHTML=`
  <div class="s1">
-   <p class="mut sans" style="margin:0">Maestría en Educación, mención Enseñanza de la Matemática · UTPL 2026</p>
-   <h2 style="margin-top:0">Semana 5 · Test de hipótesis (parte II)</h2>
-   <p class="mut">Conceptos, video y presentación de la semana; casos modelables (independientes y relacionadas) con encabezados tipo jamovi; y otras pruebas: proporción, K-S, Kruskal-Wallis y Wilcoxon.</p>
    <div class="tabs" id="tabs5"></div>
    <section id="s5_1"></section><section id="s5_2" hidden></section><section id="s5_3" hidden></section><section id="s5_4" hidden></section>
  </div>`;
@@ -809,7 +799,7 @@ const SES=[
 {t:"Probabilidad",d:"Probabilidad y variable aleatoria, tablas de contingencia y alfa de Cronbach."},
 {t:"Estadística inferencial",d:"Muestreo, intervalos de confianza, ANOVA y correlaciones de Pearson, Kendall y Spearman."},
 {t:"Test de hipótesis (parte I)",d:"Lógica del contraste, errores y potencia, prueba t para una muestra, muestras independientes y relacionadas, y Mann-Whitney."},
-{t:"Test de hipótesis (parte II)",d:"Conceptos, video y presentación de la semana; casos modelables (independientes y relacionadas) con encabezados tipo jamovi; y otras pruebas: proporción, K-S, Kruskal-Wallis y Wilcoxon."},
+{t:"Test de hipótesis (parte II)",d:"Aprende a elegir la prueba adecuada y a explicar sus resultados. Revisa los conceptos, practica con dos casos reales de aula y explora otras cuatro pruebas."},
 {t:"Por definir"},{t:"Por definir"},{t:"Por definir"}];
 
 const PREG = {
@@ -998,7 +988,7 @@ function contenido(){
  
  ${(R.n === 2 || R.n === 3 || R.n === 4 || R.n === 5) ? `
  <!-- VIDEO AL INICIO (FIJO) -->
- <div class="card" style="margin-bottom: 12px; border-left: 4px solid var(--acc);">
+ <div id="vid" class="card" style="margin-bottom: 12px; border-left: 4px solid var(--acc);">
    <b class="sans" style="display:block; margin-bottom:8px;">Video Introductorio</b>
    <div style="background: #000; border-radius: 8px; overflow: hidden;">
      <video controls src="${vUrl}" style="width: 100%; max-height: 400px; display: block;"></video>
@@ -1017,7 +1007,7 @@ function contenido(){
 
  ${(R.n === 2 || R.n === 3 || R.n === 4 || R.n === 5) ? `
  <!-- MATERIAL COMPLEMENTARIO AL FINAL -->
- <div class="card" style="margin-top: 12px; border-left: 4px solid var(--hl);">
+ <div id="mat" class="card" style="margin-top: 12px; border-left: 4px solid var(--hl);">
    <b class="sans" style="display:block; margin-bottom:8px;">Material Complementario (Repaso)</b>
    ${R.n === 2 || R.n === 3 || R.n === 5 ? `
    <p style="margin-bottom: 4px;">📄 <b>Presentación de la clase:</b></p>
@@ -1046,6 +1036,7 @@ function contenido(){
  if(window.SIM3 && R.n===3) SIM3.render3($("#cn3"));
  if(window.SIM4 && R.n===4) SIM4.render4($("#cn4"));
  if(window.SIM5 && R.n===5) SIM5.render5($("#cn5"));
+ if(R.n===5) $("#s5_1").append($("#vid"),$("#mat"));
  if(window.LAB && (R.n===2 || R.n===3 || R.n===4)) {
    const labDiv=document.createElement("div");
    labDiv.id="lab_extra";
